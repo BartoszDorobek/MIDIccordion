@@ -1,0 +1,158 @@
+:root{
+  /* Palette (light mode defaults) */
+  --bg: #f3f7fb;           /* page background (light mode) */
+  --card: #ffffff;
+  --muted: #6b7280;
+  --accent: #2563eb;
+  --accent-2: #7dd3fc;
+  --key-bg: #ffffff;
+  --key-shadow: 0 8px 20px rgba(20,30,50,0.06);
+  --glass: rgba(255,255,255,0.92);
+  --ui-radius: 10px;
+
+  /* Aliases for large-area backgrounds to avoid heavy compositing */
+  --opaque-bg: var(--bg);
+}
+
+/* Reset + base */
+*{box-sizing:border-box;font-family:Inter, system-ui, -apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial}
+html,body{height:100%;margin:0;padding:0}
+html{background-color:var(--opaque-bg)}
+body{
+  margin:18px;
+  min-height:100%;
+  background-color:var(--opaque-bg);
+  color:#0f172a;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* app container */
+#app{max-width:980px;margin:0 auto;isolation:isolate}
+
+/* Header */
+.app-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.app-header .title h1{margin:0;font-size:20px}
+.app-header .subtitle{font-size:12px;color:var(--muted)}
+.header-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{background:transparent;border:1px solid transparent;padding:6px 8px;border-radius:8px;cursor:pointer}
+.icon-btn:hover{background:var(--glass);transform:translateY(-1px)}
+
+/* Controls panel - made opaque to avoid stacking many semi-transparent layers */
+#controls{
+  margin-bottom:12px;
+  background-color:var(--card);
+  padding:14px;
+  border-radius:var(--ui-radius);
+  box-shadow:var(--key-shadow);
+  border:1px solid rgba(30,40,80,0.03);
+  /* keep it as a separate layer, but don't use contain:paint globally */
+}
+.control-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.status-values{display:flex;gap:12px;align-items:center;font-weight:600;color:var(--muted)}
+.control-row button{margin:0 6px;padding:6px 10px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:#fff;cursor:pointer}
+.control-row button:hover{transform:translateY(-1px)}
+
+/* Keyboard layout */
+#keyboard{display:flex;gap:12px;align-items:flex-start;background-color:transparent}
+.key-column{display:flex;flex-direction:column;gap:8px}
+
+/* Key styling: promote to its own composite layer to reduce flicker on transforms */
+.key{
+  width:74px;
+  padding:12px 8px;
+  border-radius:12px;
+  background-color:var(--key-bg);
+  border:1px solid rgba(124,146,255,0.06);
+  text-align:center;
+  box-shadow:var(--key-shadow);
+  transition:transform 120ms ease, box-shadow 120ms ease;
+  will-change:transform;
+  -webkit-tap-highlight-color:transparent;
+  cursor:pointer;
+  transform:translateZ(0);
+  backface-visibility:hidden;
+}
+.key .char{
+  font-family:inherit;
+  font-weight:500;
+  font-size:0.75rem; /* ≈12px */
+  line-height:1;
+  color:var(--muted);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.key .note{
+  font-family:inherit;
+  font-weight:700;
+  font-size:1.125rem; /* ≈18px */
+  line-height:1;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+/* Active (pressed) state - don't change the page background here */
+.key.down{
+  background-color:#cde9ff;
+  border-radius:12px;
+  transform:translateY(3px);
+  box-shadow:0 4px 14px rgba(37,99,235,0.18);
+}
+.key.disabled{opacity:0.35;pointer-events:none}
+
+/* Compact controls */
+#controls .sound-controls{display:grid;grid-template-columns:repeat(5,minmax(100px,1fr));gap:8px;margin-top:10px;align-items:center}
+#controls label{display:flex;flex-direction:column;font-size:12px;color:#223;gap:6px}
+#controls input[type=range]{width:100%}
+.basic-controls{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.advanced-controls{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
+.toggle-adv{grid-column:1/-1;padding:6px 8px;margin-top:6px;font-size:13px;justify-self:start;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:#fff;cursor:pointer}
+.toggle-adv:hover{transform:translateY(-1px)}
+.sound-controls label small{font-size:11px;color:#666}
+
+.value-line{display:inline-flex;gap:6px;align-items:center;font-weight:700}
+.value-line .unit{font-weight:400;color:var(--muted);margin-left:6px}
+
+#status{margin-top:14px;color:#333}
+#notes{margin-top:6px;font-weight:600}
+.app-footer{margin-top:14px;padding:10px 6px;text-align:center;color:var(--muted);font-size:13px}
+
+/* Dark theme - keep variables grouped and boolean by switching a single class on <html> */
+body.dark{--bg:#1a1f2e;--card:#0f1724;--muted:#9aa7bf;--accent:#60a5fa;--accent-2:#0369a1;--key-bg:#0b1220;--key-shadow:0 8px 26px rgba(2,6,23,0.6);color:#e6eef8;background-color:#1a1f2e}
+
+/* Focus and active states: prefer focus-visible for keyboard users */
+.key:active{
+  background-color:#cde9ff;
+}
+.key:focus-visible{
+  background-color:#cde9ff;
+  outline:3px solid rgba(37,99,235,0.18);
+  outline-offset:2px;
+  box-shadow:0 4px 14px rgba(37,99,235,0.18);
+  border-radius:12px;
+}
+
+/* Fallback for older browsers that don't support :focus-visible */
+.key:focus{box-shadow:0 0 0 3px rgba(37,99,235,0.18);outline:none}
+
+/* Dark mode tweaks */
+body.dark .app-header .subtitle{color:var(--muted)}
+body.dark #controls{background-color:#1a2235}
+body.dark .key{background-color:#1a2235;border:1px solid rgba(255,255,255,0.05)}
+body.dark .key.down{box-shadow:0 6px 18px rgba(4,120,255,0.14)}
+body.dark #controls label{color:#e6eef8}
+body.dark #controls .sound-controls label small{color:var(--muted)}
+body.dark .value-line{color:#eef6ff}
+body.dark .control-row button{background:#253548;border:1px solid rgba(255,255,255,0.08);color:#e6eef8}
+body.dark .toggle-adv{background:#253548;border:1px solid rgba(255,255,255,0.08);color:#e6eef8}
+body.dark .status-values{color:var(--muted)}
+body.dark #status, body.dark #notes{color:var(--muted)}
+body.dark .key.down{background:#1565cc;box-shadow:0 6px 20px rgba(37,99,235,0.35);color:#c8e6ff}
+
+/* Accessibility: reduce motion */
+@media (prefers-reduced-motion: reduce){
+  .key, .control-row button, .toggle-adv, .icon-btn{transition:none}
+}
+
+/* Small utility: keep interactive element layer promotion local */
+/* Avoid global contain:paint which can cause inconsistent compositing */
